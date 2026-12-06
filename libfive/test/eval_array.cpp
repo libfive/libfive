@@ -9,6 +9,8 @@ You can obtain one at http://mozilla.org/MPL/2.0/.
 */
 #include <Eigen/Geometry>
 
+#include <cfenv>
+
 #include "catch.hpp"
 
 #include "libfive/tree/tree.hpp"
@@ -250,4 +252,16 @@ TEST_CASE("ArrayEvaluator::valueAndPush")
         REQUIRE(e.value({4, 5, 0}, *h.second) == 5);
         REQUIRE(e.value({10, 5, 0}, *h.second) == 5);
     }
+}
+
+TEST_CASE("ArrayEvaluator::eval: nth_root restores the FPU rounding mode")
+{
+    // Regression: boost::numeric::nth_root used to leave the rounding mode
+    // changed (FE_DOWNWARD here), which leaked into every later floating-point
+    // operation (and into later test cases, making them order-dependent).
+    REQUIRE(fegetround() == FE_TONEAREST);
+    auto t = nth_root(Tree::X(), Tree(3));
+    ArrayEvaluator e(t);
+    REQUIRE(e.value({-8.0f, 0.0f, 0.0f}) == Approx(-2.0f));
+    REQUIRE(fegetround() == FE_TONEAREST);
 }
