@@ -228,6 +228,13 @@ public:
     static Interval nth_root(const Interval& a, const Interval& b)
     {
         auto bPt = int(b.lower());
+
+        // boost::numeric::nth_root in Boost <= 1.92 leaves the FPU rounding
+        // mode changed (e.g. FE_DOWNWARD after nth_root(-8, 3)), because it
+        // lacks the `typename Policies::rounding rnd;` guard its sibling
+        // functions use (fixed in Boost 1.93, boostorg/interval#55).
+        // Hold a save_state guard here so the caller's mode is restored.
+        I::traits_type::rounding rnd;
         auto i = boost::numeric::nth_root(a.i, bPt);
 
         // We can only take multiples-of-two nth roots on negative values
