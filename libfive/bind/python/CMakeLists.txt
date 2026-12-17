@@ -30,8 +30,8 @@ add_custom_target(libfive-python ALL DEPENDS ${OUTS})
 if(UNIX)
     if (NOT DEFINED PYTHON_SITE_PACKAGES_DIR)
         # Find the site-packages directory
-	execute_process(
-            COMMAND ${Python3_EXECUTABLE} -c "from distutils.sysconfig import get_python_lib; print(get_python_lib(), end='')"
+        execute_process(
+            COMMAND ${Python3_EXECUTABLE} -c "from sysconfig import get_path; print(get_path('platlib', 'posix_user'), end='')"
             OUTPUT_VARIABLE PYTHON_SITE_PACKAGES_DIR)
     endif()
 
