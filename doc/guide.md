@@ -136,8 +136,8 @@ There are cases where having multiple free variables causes problems.
 Consider setting the position and width of a cube:
 
 ```scheme
-(define (pos #1))
-(define (width #2))
+(define pos #1)
+(define width #2)
 (box #[pos 0 0] #[(+ pos width) 1 1])
 ```
 If you click and drag on the far face (on the X axis), it will change
